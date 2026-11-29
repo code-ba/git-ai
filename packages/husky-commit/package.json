@@ -1,0 +1,51 @@
+{
+  "name": "@git-ai/husky-commit",
+  "version": "1.1.0",
+  "description": "A Husky commit message validator that enforces conventional commit format",
+  "type": "module",
+  "bin": {
+    "husky-commit": "bin/index.cjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    }
+  },
+  "files": [
+    "bin/",
+    "dist/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=12.20.0"
+  },
+  "keywords": [
+    "husky",
+    "git",
+    "commit",
+    "conventional-commits",
+    "commitlint",
+    "pre-commit"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/code-ba/git-ai.git",
+    "directory": "packages/husky-commit"
+  },
+  "bugs": {
+    "url": "https://github.com/code-ba/git-ai/issues",
+    "email": "info@cxvh.com"
+  },
+  "homepage": "https://github.com/code-ba/git-ai#readme",
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "license": "Apache-2.0",
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  }
+}
