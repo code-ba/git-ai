@@ -821,11 +821,13 @@ class CommitAction extends BaseAction {
 
     if (pushCount !== 0) {
       try {
-        await this.runWithSpinner(
+        Logger.info(
           originHasBranch
             ? `远程分支${this.currentBranch}不存在，正在推送新分支...`
-            : '正在推送本地分支与远程分支的差异...',
-          () => this.gitService.push(this.remoteName, this.currentBranch),
+            : '正在推送本地分支与远程分支的差异...'
+        );
+        await this.gitService.push(this.remoteName, this.currentBranch);
+        Logger.success(
           originHasBranch ? '新分支已推送到远程仓库。' : '本地分支与远程分支的差异已推送。'
         );
       } catch (error) {
