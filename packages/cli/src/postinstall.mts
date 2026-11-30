@@ -1,4 +1,4 @@
-import { existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { execSync } from 'child_process';
 import readline from 'readline';
 import path from 'path';
@@ -22,7 +22,13 @@ const getGlobalRoot = () => {
 const isGlobalInstall = () => {
   try {
     const pkgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-    return pkgDir.startsWith(`${getGlobalRoot()}${path.sep}`);
+    const relative = path.relative(getGlobalRoot(), pkgDir);
+    return (
+      relative !== '' &&
+      relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relative)
+    );
   } catch (error) {
     return false;
   }
@@ -30,7 +36,8 @@ const isGlobalInstall = () => {
 
 const isGloballyInstalled = (pkgName) => {
   try {
-    return existsSync(path.join(getGlobalRoot(), ...pkgName.split('/')));
+    const manifest = path.join(getGlobalRoot(), ...pkgName.split('/'), 'package.json');
+    return JSON.parse(readFileSync(manifest, 'utf8')).name === pkgName;
   } catch (error) {
     return false;
   }
@@ -44,9 +51,10 @@ const promptYesNo = (message) =>
       return;
     }
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.once('close', () => resolve(false));
     rl.question(`${message}（y/n，默认 y）：`, (answer) => {
+      resolve(answer === '' || answer.trim().toLowerCase() === 'y');
       rl.close();
-      resolve(!answer || answer.trim().toLowerCase() === 'y');
     });
   });
 
@@ -60,10 +68,13 @@ const main = async () => {
   const confirmed = await promptYesNo(
     `检测到已安装新版本 ${OTHER_PACKAGE}，正在安装的是旧版本 @git-ai/cli，新版本功能更强大，按 Enter 将卸载新版本并继续使用旧版本`
   );
-  if (!confirmed) return;
+  if (!confirmed) {
+    throw new Error(`已取消安装：未同意卸载全局包 ${OTHER_PACKAGE}`);
+  }
   uninstallGlobal(OTHER_PACKAGE);
 };
 
 main().catch((error) => {
   console.error(error && error.message ? error.message : error);
+  process.exitCode = 1;
 });

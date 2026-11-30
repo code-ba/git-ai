@@ -5,6 +5,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -21,13 +25,6 @@ jobs:
           node-version: 24.x
           registry-url: https://registry.npmjs.org/
 
-      - name: Configure Git user
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          # npm install 会触碰 bin 文件的执行位（仅 mode 差异），忽略以免 lerna 判脏
-          git config core.fileMode false
-
       - name: Install dependencies
         run: npm install
 
@@ -38,4 +35,4 @@ jobs:
         run: npm run format
 
       - name: Publish packages
-        run: npx lerna publish from-package --yes
+        run: npm run release

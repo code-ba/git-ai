@@ -13,7 +13,7 @@
     "format": "prettier --check .",
     "format:write": "prettier --write .",
     "version:bump": "node scripts/bump-version.mjs",
-    "release": "lerna publish from-package --yes",
+    "release": "node scripts/publish.mjs",
     "prepare": "husky install",
     "prepublishOnly": "npm run lint && npm run format && npm run build"
   },
@@ -29,7 +29,8 @@
     "lerna": "9.0.7",
     "lint-staged": "^16.2.7",
     "prettier": "2.8.8",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "semver": "7.8.6"
   },
   "lint-staged": {
     "*.{js,mjs,cjs}": [
